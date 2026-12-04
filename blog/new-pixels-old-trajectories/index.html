@@ -284,15 +284,13 @@
 
     <p>Copies of one starting ConvLSTM will receive independent replacement trajectories, one rendering of each source trajectory, or nearby independently generated trajectories. An additional condition will receive exact copies of source videos. We will match successful update counts, schedules and batch positions.</p>
 
-    <p>We will score independently trained blocks on exact copies, new renderings of source events, nearby events and unrestricted independent events. Each error stays visible. A larger source-specific gap counts as source learning only when the source-trained branch also improves on source events relative to both the starting checkpoint and the matched replacement branch.</p>
+    <p>We will score independently trained blocks on exact copies, new renderings of source events, nearby events and unrestricted independent events. We will report every error separately. A larger source-specific gap counts as source learning only when the source-trained branch also improves on source events relative to both the starting checkpoint and the matched replacement branch.</p>
 
     <p>We will also test methods for finding overlap: exact file matching, visual frame matching, temporal alignment and motion comparison. The simulator's lineage records provide the answer key. Detector thresholds will be fixed on separate development families, at matched false-removal rates, before they touch the evaluation set.</p>
 
     <p>Several outcomes would weaken the case for a special advantage from reusing events: equal gains on source and independent events, an advantage fully explained by nearby trajectories, or matching methods that catch every overlap large enough to affect the score. Other outcomes would leave the question unresolved: tracking may be unreliable on generated frames, or the number of independent training runs required for a useful interval may exceed the compute budget.</p>
 
     <p>The controlled study begins with one-dimensional collision dynamics rendered into 2D video, where lineage and event state are exact. The same lineage design can scale to two- and three-dimensional simulations, multiple camera views, RGB-D observations or point-cloud world models by grouping every observation derived from one latent trajectory.</p>
-
-    <p>Before treating a held-out score as evidence of a world model, we should be able to say which events were actually held out.</p>
 
     <p class="coda">Code, experiment configurations, machine-readable results and the findings record: <a href="https://github.com/physicalreasoning/trajectory-lineage">physicalreasoning/trajectory-lineage</a>.</p>
 

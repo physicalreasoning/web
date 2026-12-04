@@ -204,19 +204,16 @@
    [dynamics]
         |
     latent z_t+1 --> reward, value, outcome</pre>
-    <p>Three parts, and the middle one is the idea. The <b>encoder</b> compresses a large
+    <p>The <b>encoder</b> compresses a large
     observation, such as a video frame of two million numbers, into a compact latent state. The
-    <b>dynamics</b> model predicts the next latent state from the current one and the action; this
-    is where the physics lives. The <b>decoder</b> turns a latent state back into an observation
+    <b>dynamics</b> model predicts the next latent state from the current one and the action. The <b>decoder</b> turns a latent state back into an observation
     when you need to look at it.</p>
-    <p>The payoff is that you can roll forward in latent space without decoding anything. Dreamer
-    learns behaviour from trajectories it imagines this way. That is the difference between a
-    world model and a video generator: a video generator produces plausible pixels, a world model
-    produces a state you can plan in.</p>
-    <p>A latent in this sense is not just a hidden layer. Every network has hidden activations; a
-    latent here is a designed bottleneck, with an encoder into it and dynamics defined on it. That
-    distinction decides what you can measure about a model, and most of our work is about
-    measuring.</p>
+    <p>Because the dynamics run on the latent state, you can roll forward without decoding anything.
+    Dreamer learns behaviour from trajectories it imagines this way. A video generator produces
+    plausible pixels but no state to plan in.</p>
+    <p>Every network has hidden activations. A latent in this sense is a designed bottleneck, with an
+    encoder into it and dynamics defined on it, and that structure determines what you can measure
+    about a model.</p>
 
     <h3>The lineage, briefly</h3>
     <div class="table-scroll">
@@ -242,17 +239,17 @@
 
     <h3>1. Forecasting against the market</h3>
     <div class="status">Live &middot; <a href="https://github.com/physicalreasoning/isotherm">isotherm</a></div>
-    <p>A prediction market prices every outcome, and its price is the hardest baseline available:
-    everyone willing to stake money on the answer. isotherm is a calibrated decision model for
+    <p>A prediction market puts a price on every outcome, set by people staking money on the answer,
+    which makes it a strong baseline. isotherm is a calibrated decision model for
     Kalshi's daily temperature markets, scored out of sample against the market's own price at the
     same moment. On New York, adding free National Weather Service forecasts to the price gained
     +0.224 nats per ladder in the second half of 2023, and nothing distinguishable from zero, or
-    worse, since 2025: the crowd learned to read the forecast. The strategy found on 2023 to 2026
+    worse, since 2025, as traders priced the forecast in. The strategy found on 2023 to 2026
     data passed its sealed test as registered, narrowly (+$1,851 over 95 days, Newey-West t 1.77),
     with monthly profit halving each month. The model is live as an API and an MCP server.</p>
-    <p>The lesson so far, across weather, gas, indices, currencies and commodities: skill pays
-    where public information takes work to use, and not where the information is a free real-time
-    price. Every result, including the failures, is in
+    <p>Across weather, gas, indices, currencies and commodities, the gains so far have come mostly
+    where public information takes work to use; where the answer is close to a free real-time
+    price, the market has usually priced it in. Every result, including the failures, is in
     <a href="https://github.com/physicalreasoning/isotherm/blob/main/FINDINGS.md">FINDINGS.md</a>
     and on the <a href="/isotherm/">dashboard</a>.</p>
 
@@ -270,7 +267,7 @@
     <a href="/blog/we-tried-to-break-our-own-diagnostic/">We tried to break our own diagnostic</a>.</p>
 
     <h3>3. Sealed forward tests</h3>
-    <div class="status">Live &middot; Round 1 freezes 31 October 2026 &middot; <a href="https://github.com/physicalreasoning/forward">forward</a></div>
+    <div class="status">Live &middot; Round 1 froze 31 October 2026 &middot; <a href="https://github.com/physicalreasoning/forward">forward</a></div>
     <p>Benchmarks leak into training data. Outcomes that have not happened yet cannot. forward
     freezes and hashes every entry before a round opens and scores it only on outcomes that resolve
     afterwards, against copying the last value and against the market on the same outcome. In dry
@@ -281,7 +278,7 @@
 
     <h3>4. Evaluating world models under intervention</h3>
     <div class="status">First benchmark in development &middot; <a href="https://github.com/physicalreasoning/forward/blob/main/docs/TASK3_FILLS.md">forward task 3</a></div>
-    <p>A model that holds up under intervention is one you can plan with. We argue that a world
+    <p>We argue that a world
     model should be judged on whether its imagined outcome of an action matches what actually
     happens when the action is taken, not on prediction error alone. The hard
     part is ground truth: you have to perform the intervention, which is expensive in most domains.
@@ -292,13 +289,13 @@
     open problem</a>.</p>
 
     <h3>How the threads connect</h3>
-    <p>They are four attacks on the same question, and the lessons move between them. forward's six
+    <p>forward's six
     columns are built from the other threads: skill against copying, because causal-jepa showed
     that a model which copies its input looks healthy on every other diagnostic; skill against the
     market priced at its bids, because isotherm found that mid prices flatter every model on thin
     books; and the share of a gain one month explains, because isotherm found the month explains 97
-    to 99% of the variance in its results. Intervention is the test none of the others can run: the
-    first three check predictions of outcomes the model cannot influence.</p>
+    to 99% of the variance in its results. The intervention thread tests what the other three
+    cannot: they only check predictions of outcomes the model does not influence.</p>
     <p>Two topics from our earlier notes, learning action spaces from unlabeled video and
     persistent spatial memory for interactive world models, have no code or results yet. We list
     them so they are not mistaken for work in progress; proposals are welcome.</p>
@@ -314,7 +311,7 @@
       returns. Corrections go beside the original, never in place of it.</li>
       <li><b>Beat the strongest baseline.</b> The market priced at its bids, copying the last value,
       an untrained encoder of the same size.</li>
-      <li><b>Honest intervals.</b> 95% intervals that resample whole dates, because rows on one date
+      <li><b>Resample by date.</b> 95% intervals resample whole dates, because rows on one date
       are not independent.</li>
     </ol>
     <p>Each repository's CONTRIBUTING.md has the details, the setup (Python and
@@ -331,9 +328,8 @@
       <tr><td>3 &middot; representations</td><td><a href="https://arxiv.org/abs/2210.13382">Othello-GPT</a> and <a href="https://www.neelnanda.io/mechanistic-interpretability/othello">Nanda's linear-probe follow-up</a> (read together: probe design changes the conclusion); <a href="https://arxiv.org/abs/1909.03368">control tasks for probes</a> (Hewitt, Liang 2019); <a href="https://arxiv.org/abs/2301.08243">I-JEPA</a>; <a href="https://arxiv.org/abs/2404.08471">V-JEPA</a>; <a href="https://arxiv.org/abs/2510.26782">Cloning Deterministic Worlds</a> (why long rollouts fall apart); <a href="https://arxiv.org/abs/2610.09048">Towards Financial World Modeling</a> (Merchant et al. 2026)</td></tr>
       <tr><td>4 &middot; evaluation</td><td><a href="https://arxiv.org/abs/2106.08261">Physion</a> (physical prediction against humans); <a href="https://arxiv.org/abs/1910.01442">CLEVRER</a> (counterfactual questions); <a href="https://arxiv.org/abs/2409.19839">ForecastBench</a> (forecasting questions that resolve later); Gneiting and Raftery (2007), proper scoring rules</td></tr>
     </table>
-    <p>Two habits matter more than coverage. Find what each paper did not show: every result has a
-    scope, and the useful question is where it stops. And run at least one model yourself:
-    reading about world models and debugging one are different skills.</p>
+    <p>Two habits help more than reading widely. For each paper, find what it did not show. And run
+    at least one model yourself.</p>
 
     <h2>Where to start</h2>
     <p>The quickest way in is one of the
@@ -346,8 +342,8 @@
       <li><b>Days 1 to 2.</b> Read Tier 0. You should be able to explain why a latent is not just a
       hidden layer.</li>
       <li><b>Days 3 to 5.</b> Train <a href="https://github.com/eloialonso/diamond">DIAMOND</a> or an
-      IRIS-style model on one Atari game. The point is not the score; it is that you have debugged a
-      world model and seen where it breaks.</li>
+      IRIS-style model on one Atari game. Aim to debug a world model and see where it breaks; the
+      score does not matter.</li>
       <li><b>Days 6 to 10.</b> Pick a thread and try to break it: find what one of our results did not
       show, and test it.</li>
       <li><b>Days 11 to 14.</b> Write one page: what you tried, what happened, and what you now

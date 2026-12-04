@@ -221,7 +221,7 @@
 
     <h2>The sealed test</h2>
 
-    <p>So we ran a test we could only run once. We wrote down the frozen strategy and the pass rule, pushed them to the repo, and only then scored July to October 2026, which nothing had touched. It passed: +$1,851 over 95 days, 80% of trades winning, a t of 1.77 against a bar of 1.645, and still positive with an extra cent of slippage. Trading noise with the same turnover lost $2,703 over the same days. The profit fell in each full month.</p>
+    <p>We wrote down the frozen strategy and the pass rule, pushed them to the repo, and only then scored July to October 2026, which nothing had touched. It passed: +$1,851 over 95 days, 80% of trades winning, a t of 1.77 against a bar of 1.645, and still positive with an extra cent of slippage. Trading noise with the same turnover lost $2,703 over the same days. The profit fell in each full month.</p>
 
     <figure>
       <canvas id="fig5" role="img" aria-label="Monthly PnL in the sealed test: July, August, September"></canvas>
@@ -230,7 +230,7 @@
       <table class="sr"><tr><th>month</th><th>dollars</th></tr><tr><td>July</td><td>+1,029</td></tr><tr><td>August</td><td>+517</td></tr><tr><td>September</td><td>+246</td></tr><tr><td>October (3 days)</td><td>+60</td></tr></table>
     </figure>
 
-    <p>The strategy passed a test it could not have been fit to, and its profit is shrinking about as fast as the 2023 edge did. Three months cannot tell us whether that is renewed decay, the August switch in Kalshi's settlement source, or noise.</p>
+    <p>Three months are too few to tell whether the monthly decline is renewed decay, the August switch in Kalshi's settlement source, or noise.</p>
 
     <p>We looked for causes. NBM's April 2026 upgrade did not make it visibly better at these stations. The market did improve, by about 0.15 nats in a year, and it now prices all of NBM. What is left of the GFS edge is seasonal, strong in summer and weak in winter, so part of the sealed test's monthly decline may be the season. On twelve cities the model never saw, it is level with the market, with no edge we can detect.</p>
 
@@ -250,9 +250,9 @@
 
     <p>We gave the model same-day inputs: five-minute station observations, NBM's forecast for the rest of the afternoon, and a new 2pm read. At 2pm the model beats the market by 0.017 nats over the last year, its biggest recent gain at any hour of the day. That did not become profit. By mid afternoon the order books are thin, with only 322 trades worth taking in three years, and resting orders were still picked off. Pulling our quotes whenever a new GFS run lands did not help either: the backtest almost never chose it.</p>
 
-    <p>We tried pretraining on synthetic data, as Jev does. We built 92,000 synthetic ladders from 55 weather stations Kalshi does not list, with a simulated market tuned until its spreads, overround and accuracy matched the real one. Pretraining doubled the model's edge when we gave it only a tenth of the real history, and made it slightly worse with all of it. It could help in a market that has just launched, but not in this one.</p>
+    <p>Following Jev, we pretrained on synthetic data: 92,000 ladders from 55 weather stations Kalshi does not list, with a simulated market tuned until its spreads, overround and accuracy matched the real one. Pretraining doubled the model's edge when we gave it only a tenth of the real history, and made it slightly worse with all of it. It could help in a market that has just launched, but not in this one.</p>
 
-    <p>We tried a larger architecture: a transformer that lets every bucket of a ladder attend to every other, in place of the small per-bucket network, with the same inputs, training and pre-registered rules. At first size it landed within 0.004 nats of the simpler model. Eight times larger, it beat the MLP at two read times of four, by 0.010 nats the day before, where the rule asked for three. A learning curve suggests it is short of data. Retrained on a quarter, half and all of the history, the MLP gains 0.003 nats from four times the data, while the transformer gains 0.010 and goes from clearly worse to ahead. More of the same markets only arrives with time, and padding the training set with other targets did not help: adding the daily lows changed nothing, and adding twelve newer cities made it worse.</p>
+    <p>A transformer lets every bucket of a ladder attend to every other. We trained one in place of the small per-bucket network, with the same inputs, training and pre-registered rules. At first size it landed within 0.004 nats of the simpler model. Eight times larger, it beat the MLP at two read times of four, by 0.010 nats the day before, where the rule asked for three. A learning curve suggests it is short of data. Retrained on a quarter, half and all of the history, the MLP gains 0.003 nats from four times the data, while the transformer gains 0.010 and goes from clearly worse to ahead. More of the same markets only arrives with time, and padding the training set with other targets did not help: adding the daily lows changed nothing, and adding twelve newer cities made it worse.</p>
 
     <p>Most public signals we tested as inputs are already in the price. LAMP, the hourly NWS guidance that updates with the latest observations, estimates the final high 14 to 21% better than the NBM numbers the model was already using, yet adds nothing to it, presumably because traders watch LAMP too. Price momentum adds nothing either. Two inputs did help, and both take work to extract. NBM publishes its own spread in a text bulletin; letting the forecast's uncertainty follow it improves that forecast by 0.05 nats and nearly doubles isotherm's day-before edge. And which side has been crossing the spread in the last three hours, computed from the trade tape, adds about 0.005 nats before the day starts. An equal-weight average of the MLP, the large transformer and the spread model beats the MLP at all four read times, the first variant in the project to do that.</p>
 
@@ -266,7 +266,7 @@
 
     <h2>Other markets</h2>
 
-    <p>If the edge comes from the forecasts, it should also appear where useful public information takes skill to use. We tried two more of Kalshi's markets. Gas prices failed: a model built on wholesale futures was far worse than the market, because by the afternoon traders can watch real-time pump prices that are almost tomorrow's answer. Rain worked: calibrated NWS rain probabilities beat Kalshi's "will it rain tomorrow" markets across 25 cities, and on New York back to 2021, because the market overprices rain. The gain is small, mostly inside the bid-ask spread, and shrinking, as with temperature. The rain model is frozen and gets its own sealed test from 11 October.</p>
+    <p>If the edge comes from the forecasts, it should also appear where useful public information takes skill to use. We tested two more of Kalshi's markets. Gas prices failed: a model built on wholesale futures was far worse than the market, because by the afternoon traders can watch real-time pump prices that are almost tomorrow's answer. Rain worked: calibrated NWS rain probabilities beat Kalshi's "will it rain tomorrow" markets across 25 cities, and on New York back to 2021, because the market overprices rain. The gain is small, mostly inside the bid-ask spread, and shrinking, as with temperature. The rain model is frozen and gets its own sealed test from 11 October.</p>
 
     <p>We ran the same pipeline on MLB game winners, the other end of the liquidity spectrum: 4,484 games, Elo plus starting pitchers, one cent spreads and around a million contracts a game. The best blend landed within 0.001 nats of the market, so we found no edge there.</p>
 
