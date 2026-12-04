@@ -157,13 +157,13 @@
 
     <p>It is called <a href="https://github.com/physicalreasoning/forward">forward</a>, and the dry runs on past data show two things. ECMWF's learned weather model loses to its physics model out of the box, and beats it once both get the same simple calibration. And two families of released time-series foundation models do not beat copying the last price.</p>
 
-    <h2>What every entry reports</h2>
+    <h2>Six columns</h2>
 
     <p>A single number hides too much, so every entry reports the same six things: a proper score (log score and ranked probability score) with intervals; calibration; skill against copying the last value and against climatology; skill against the prediction market that prices the same outcome; paper profit after fees and slippage; and how much of any gain one calendar month explains.</p>
 
     <p>Two of these come from our own mistakes. We once trained self-supervised models on market data that learned to copy their input, while every standard diagnostic said they were healthy (<a href="/blog/we-tried-to-break-our-own-diagnostic/">write-up</a>), so the comparison against the copy is required. In our <a href="/blog/the-weather-market-learned-to-read-the-forecast/">weather market work</a>, a better score repeatedly failed to turn into profit once the spread and fees were paid, so the comparison against the market at its bids and the profit column are required too.</p>
 
-    <h2>The learned model needs calibrating</h2>
+    <h2>Task 1: weather</h2>
 
     <p>The first task is the official high temperature tomorrow at the 19 weather stations that settle Kalshi's temperature markets, forecast at 20:00 UTC the day before. Each entry is a probability for every whole degree. The inputs are five weather models served free by Open-Meteo: ECMWF's learned model AIFS and its physics model IFS, NOAA's GFS, DWD's ICON and NOAA's blended NBM. Each is entered twice, once raw and once with a standard correction, EMOS: a linear fix for bias and a spread fitted per station on past data. The dry run covers 1 July to 9 October 2026: 1,917 station-days.</p>
 
@@ -177,7 +177,7 @@
 
     <p>A blend of all five calibrated models is the best entry, and on the same ladders it still loses to the Kalshi market priced at its bids (&minus;0.113, interval &minus;0.151 to &minus;0.075). Trading on it would have made &minus;$0.021 (interval &minus;$0.061 to +$0.019) per ladder after fees and a cent of slippage, an interval that includes zero. The market appears to reflect these free forecasts already.</p>
 
-    <h2>Foundation models do not beat copying</h2>
+    <h2>Task 2: prices</h2>
 
     <p>The second task is where a price closes. Kalshi lists daily ladders on the S&amp;P 500, the Nasdaq-100, two currency pairs, oil, gold, silver, copper and natural gas. Each entry sees the last 512 hourly prices of the underlying and gives a probability for every bucket, 24 or 6 hours before the close (903 and 1,706 past ladders). The baseline copies the last price: centre on it, with the spread of past moves over the same hours. Against it we entered Chronos-Bolt (Amazon) and TimesFM 2.5 (Google), used exactly as released.</p>
 
@@ -189,7 +189,7 @@
 
     <p>None of them is above zero. Their predicted moves point the right way about half the time (Chronos-Bolt small 49%, Chronos-Bolt base 50%, TimesFM 2.5 49%), and when we keep only their median, with the copy baseline's spread, every one of them is significantly worse than the copy. On prices close to a random walk, what these models add to copying is noise. Our own self-supervised models failed the opposite way, copying their input while still looking healthy, and the copy column catches both failures.</p>
 
-    <h2>Scoring counterfactuals</h2>
+    <h2>Task 3: counterfactuals</h2>
 
     <p>A world model should also answer counterfactuals: what would have happened if we had acted. That is hard to test, because you usually have to perform the action. Markets are an exception. We record Kalshi's order books ourselves, and a matching engine is deterministic, so replaying the record shows what a limit order we never placed would have done: whether it filled, and where the price went next. The third task scores models on that. One day of recordings is a pipeline check and not a result, but it has already raised a design question: more than half of the hypothetical fills come from orders crossing the book and not from trades, so a sealed version has to say in advance which counts.</p>
 

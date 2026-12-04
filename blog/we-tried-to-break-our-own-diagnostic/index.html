@@ -124,18 +124,13 @@
 
     <p>We then found a reason to doubt that number. The target encoder ran unmasked attention across the whole window, so under temporal masking the target at a <em>visible</em> patch was computed with attention over the <em>masked</em> ones, and the oracle's reference was contaminated with the future. If that was what made copying look easy, the detector was measuring our architecture and not the market, and a month of conclusions would have to go. To test it, we made the time axis of the target tower causal, changed nothing else, and ran the two-by-two over which towers are causal, with four seeds per cell.</p>
 
-    <figure>
-      <canvas id="fig1"></canvas>
-      <figcaption>fig. 1: copy alignment and probe R&sup2; across four causality configurations, four seeds each, error bars at one standard deviation</figcaption>
-    </figure>
-
     <p>The contamination was real. Reading identical weights out both ways, the two target towers differ by 12.7 percent in relative L2 at the earliest patch. Removing it made almost no difference: copy alignment moved from 0.9641 to 0.9616 and probe R&sup2; from +0.3919 to +0.3924, a Welch t of 0.09. So the copying comes from the market data and not from the leak.</p>
 
     <p>The attack had failed, so we checked what else we had never tested. Every conclusion rested on a budget of 600 training steps. We ran three seeds for 19,200 steps and probed at six checkpoints, against an untrained encoder of the same architecture.</p>
 
     <figure>
-      <canvas id="fig2"></canvas>
-      <figcaption>fig. 2: the MLP probe against an untrained encoder of the same architecture, and effective rank, across one 19,200-step schedule. three seeds</figcaption>
+      <canvas id="fig1"></canvas>
+      <figcaption>fig. 1: the MLP probe against an untrained encoder of the same architecture, and effective rank, across one 19,200-step schedule. three seeds</figcaption>
     </figure>
 
     <p>Thirty-two times the compute gained nothing. The ridge probe stays flat, +0.4006 to +0.3965. The nonlinear probe peaks at the first checkpoint and falls 0.091 from there, ending 23 pooled standard deviations <em>below</em> the untrained encoder. Over the same run effective rank nearly triples, from 36 to 94. Rank is the standard check for representational collapse, and here it rises while the probe gets worse.</p>
@@ -149,8 +144,8 @@
     <p>The objective itself is not broken. On a simulator where we control the hidden state and know it is recoverable, the same objective beats raw features, and by <em>more</em> as the observations get noisier.</p>
 
     <figure>
-      <canvas id="fig3"></canvas>
-      <figcaption>fig. 3: on the simulator, learned representation versus raw features against observation-noise multiplier. the gap widens as the data degrades</figcaption>
+      <canvas id="fig2"></canvas>
+      <figcaption>fig. 2: on the simulator, learned representation versus raw features against observation-noise multiplier. the gap widens as the data degrades</figcaption>
     </figure>
 
     <p>Across a thirty-two-fold range of quote noise the advantage never crosses zero and more than doubles, from +0.0690 to +0.1502. Raw features fall from +0.8239 to +0.6734, while the learned representation falls only from +0.8928 to +0.8237. Where there is hidden state to recover, this class of model recovers it, even after the raw cross-section has degraded. Our market targets appear to contain none.</p>
@@ -181,65 +176,6 @@
     x.clearRect(0, 0, w, h);
     x.font = MONO;
     return { x: x, w: w, h: h };
-  }
-
-  var ARMS = [
-    { l: 'ctx b\ntgt b', copy: 0.9641, cs: 0.0040, r2: 0.3919, rs: 0.0058 },
-    { l: 'ctx b\ntgt c', copy: 0.9616, cs: 0.0045, r2: 0.3924, rs: 0.0069 },
-    { l: 'ctx c\ntgt b', copy: 0.9539, cs: 0.0035, r2: 0.4018, rs: 0.0034 },
-    { l: 'ctx c\ntgt c', copy: 0.9539, cs: 0.0035, r2: 0.4011, rs: 0.0036 }
-  ];
-
-  function fig2x2(p) {
-    var x = p.x, w = p.w, h = p.h;
-    var ml = 34, mr = 34, mt = 22, mb = 40;
-    var pw = w - ml - mr, ph = h - mt - mb;
-    var cTop = 0.975, cBot = 0.945, rTop = 0.410, rBot = 0.380;
-    function yc(v) { return mt + (cTop - v) / (cTop - cBot) * (ph * 0.42); }
-    function yr(v) { return mt + ph * 0.58 + (rTop - v) / (rTop - rBot) * (ph * 0.42); }
-
-    x.strokeStyle = FAINT; x.lineWidth = 1;
-    x.beginPath(); x.moveTo(ml, mt); x.lineTo(ml, mt + ph); x.stroke();
-
-    x.fillStyle = MUTED; x.textAlign = 'right'; x.textBaseline = 'middle';
-    x.fillText('0.975', ml - 5, yc(0.975));
-    x.fillText('0.945', ml - 5, yc(0.945));
-    x.fillText('0.410', ml - 5, yr(0.410));
-    x.fillText('0.380', ml - 5, yr(0.380));
-
-    x.textAlign = 'left'; x.fillStyle = INK;
-    x.fillText('copy alignment', ml + 4, mt - 10);
-    x.fillText('ridge R²', ml + 4, mt + ph * 0.58 - 10);
-
-    function series(get, ys, err) {
-      x.strokeStyle = INK; x.lineWidth = 1.4;
-      x.beginPath();
-      ARMS.forEach(function (a, i) {
-        var px = ml + (i + 0.5) / ARMS.length * pw, py = ys(get(a));
-        i ? x.lineTo(px, py) : x.moveTo(px, py);
-      });
-      x.stroke();
-      ARMS.forEach(function (a, i) {
-        var px = ml + (i + 0.5) / ARMS.length * pw, py = ys(get(a));
-        var e = err(a), hi = ys(get(a) + e), lo = ys(get(a) - e);
-        x.strokeStyle = MUTED; x.lineWidth = 1;
-        x.beginPath(); x.moveTo(px, hi); x.lineTo(px, lo); x.stroke();
-        x.beginPath(); x.moveTo(px - 3, hi); x.lineTo(px + 3, hi); x.stroke();
-        x.beginPath(); x.moveTo(px - 3, lo); x.lineTo(px + 3, lo); x.stroke();
-        x.fillStyle = '#FFF'; x.beginPath(); x.arc(px, py, 3, 0, 6.284); x.fill();
-        x.strokeStyle = INK; x.lineWidth = 1.4; x.stroke();
-      });
-    }
-    series(function (a) { return a.copy; }, yc, function (a) { return a.cs; });
-    series(function (a) { return a.r2; }, yr, function (a) { return a.rs; });
-
-    x.fillStyle = MUTED; x.textAlign = 'center'; x.textBaseline = 'top';
-    ARMS.forEach(function (a, i) {
-      var px = ml + (i + 0.5) / ARMS.length * pw;
-      a.l.split('\n').forEach(function (line, j) {
-        x.fillText(line, px, mt + ph + 8 + j * 12);
-      });
-    });
   }
 
   var STEPS = [600, 1200, 2400, 4800, 9600, 19200];
@@ -356,9 +292,8 @@
   }
 
   var FIGS = [
-    { id: 'fig1', fn: function (p) { fig2x2(p); } },
-    { id: 'fig2', fn: figTraj },
-    { id: 'fig3', fn: figNoise }
+    { id: 'fig1', fn: figTraj },
+    { id: 'fig2', fn: figNoise }
   ];
   function render(k) {
     FIGS.forEach(function (f) {

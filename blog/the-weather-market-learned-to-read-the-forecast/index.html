@@ -186,7 +186,7 @@
       <table class="sr"><tr><th>read</th><th>NBM</th><th>GFS MOS</th></tr><tr><td>4pm day before</td><td>-0.004</td><td>+0.020</td></tr><tr><td>8am</td><td>-0.021</td><td>+0.012</td></tr><tr><td>noon</td><td>-0.000</td><td>+0.009</td></tr></table>
     </figure>
 
-    <h2>From probabilities to profit</h2>
+    <h2>Profit</h2>
 
     <p>Better probabilities do not automatically make money, because spreads and fees take most of the edge. Taking liquidity with the simple blends made about one cent per contract, and one extra cent of slippage turned that negative. Making liquidity earned the spread back, but our resting orders mostly filled when the price was moving against us, which is adverse selection. The model's information cut that loss by two thirds compared with quoting blind, but not to zero.</p>
 
@@ -246,7 +246,7 @@
 
     <p>The model's probabilities still beat the market's on those weeks, by 0.019 nats with an interval clear of zero, but the profit was gone. The placebo suggests why. In the backtest even random trades made a little money, because a new market was badly calibrated. In the sealed weeks random trades lost. Most of the backtest profit looks like early mispricing that has since closed.</p>
 
-    <h2>What improved the model, and what did not</h2>
+    <h2>Model changes</h2>
 
     <p>We gave the model same-day inputs: five-minute station observations, NBM's forecast for the rest of the afternoon, and a new 2pm read. At 2pm the model beats the market by 0.017 nats over the last year, its biggest recent gain at any hour of the day. That did not become profit. By mid afternoon the order books are thin, with only 322 trades worth taking in three years, and resting orders were still picked off. Pulling our quotes whenever a new GFS run lands did not help either: the backtest almost never chose it.</p>
 
@@ -276,7 +276,7 @@
 
     <p>Before fetching a single price, we wrote down what should happen on Kalshi's other daily commodity ladders if the oil result was real: gold, silver, copper, Brent and natural gas. The prediction held. A day before close, the free futures price beats those books by 0.33 nats even at their best prices inside the spread. But the gain comes from a few ladders where the book had the eventual answer priced near zero, and a trader who took every mispriced quote would have made about nothing after fees. As with temperature, a measurably better forecast did not mean profit.</p>
 
-    <h2>Where this stands</h2>
+    <h2>Next</h2>
 
     <p>Everything we found by looking at old data now goes through a forward test. The MLP, the large transformer, the spread model, the order-flow model and the three-way ensemble were frozen on 6 October 2026, hashed, and committed before the first test read. The weather model joined a day later and is scored from 9 October. They get scored once on ladders through 5 April 2027.</p>
 
